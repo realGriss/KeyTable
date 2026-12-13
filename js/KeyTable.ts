@@ -16,6 +16,20 @@ if (!DataTable || !DataTable.versionCheck('3.1')) {
 var namespaceCounter = 0;
 var editorNamespaceCounter = 0;
 
+/**
+ * Get the element an event originated from. For listeners outside of a shadow
+ * root, `e.target` is retargeted to the shadow host.
+ *
+ * @param e Event (native or jQuery)
+ * @returns The originating element
+ */
+function eventTarget(e: any): HTMLElement {
+	let original = e.originalEvent || e;
+	let path = original.composedPath ? original.composedPath() : [];
+
+	return path.length ? path[0] : e.target;
+}
+
 export default class KeyTable {
 	public static defaults: Defaults = {
 		/**
@@ -218,7 +232,7 @@ export default class KeyTable {
 		// Click blur
 		if (this.c.blurable) {
 			Dom.s(document).on('mousedown' + namespace, function (e) {
-				let target = Dom.s(e.target);
+				let target = Dom.s(eventTarget(e));
 
 				// Click on the search input will blur focus
 				if (target.closest('.dt-search').count()) {
@@ -899,7 +913,7 @@ export default class KeyTable {
 		// navigatable by KeyTable
 		if (
 			Dom
-				.s(e.target as HTMLElement)
+				.s(eventTarget(e))
 				.closest('.dte-inlineAdd')
 				.count()
 		) {
